@@ -113,7 +113,7 @@
   .rrow2 { padding:12px 14px; border-bottom:1px solid rgba(255,255,255,.055); cursor:pointer; }
   .rrow2.on { background:#0f1b2e; }
   .rnum { font-size:10px; color:#7f93aa; margin-bottom:4px; }
-  .rar { font-size:15px; line-height:1.85; color:#e8eef6; }
+  .rar { font-size:17px; line-height:2.15; color:#eef4fb; }
   .rtr { font-size:12px; line-height:1.7; color:#a9bacd; margin-top:5px; }
   .rtr.ltr { direction:ltr; text-align:left; }
   .toast { position:fixed; bottom:120px; right:16px; left:16px; max-width:420px; margin:0 auto; background:#0f1b2e;
@@ -196,6 +196,7 @@
 <div id="rsheet" class="sheet hidden">
   <div class="sheetbar"><div class="sheetttl" id="rttl">الآيات</div><button class="x" id="rsheetX">×</button></div>
   <div class="rlist" id="rbody"></div>
+  <div class="lattr" id="ratt"></div>
 </div>
 <audio id="au" preload="none"></audio>
 <script>
@@ -830,6 +831,8 @@ $("readBtn").addEventListener("click", function () {
   $("rsheet").className = "sheet";
   $("rttl").innerHTML = "الآيات · سورة " + SURAHS[cur - 1][1] + (lang === "ar" ? "" : " · " + LANGS[lang].n);
   $("rbody").innerHTML = '<div class="rmsg">بنجيب الآيات…</div>';
+  $("ratt").innerHTML = 'النص العثماني: <a href="https://tanzil.net/download/">مشروع تنزيل · Tanzil.net</a> — بدون تعديل.' +
+    (lang === "ar" ? '' : '<br>ترجمة المعاني: ' + LANGS[lang].tr + ' · <a href="https://tanzil.net/trans/">Tanzil.net</a>');
   var n = cur;
   fetchSurah("ar", n, function (ar) {
     if (n !== cur) return;
