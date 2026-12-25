@@ -661,7 +661,7 @@ function loadIndex(cb) {
   if (idxLoading) return;
   idxLoading = true;
   var x = new XMLHttpRequest();
-  x.open("GET", DATA_BASE + "index.json", true);
+  x.open("GET", DATA_BASE + "qdata-index.json", true);
   x.onload = function () {
     try { idxData = JSON.parse(x.responseText); } catch (e) { idxData = null; }
     idxLoading = false;
