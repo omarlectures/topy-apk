@@ -94,6 +94,28 @@
   .rnm { font-size:14px; font-weight:600; }
   .rms { font-size:11px; color:#8395a9; margin-top:3px; }
   .rmsg { padding:26px 16px; text-align:center; color:#8395a9; font-size:12px; }
+  .ayah { flex:0 0 auto; background:#070c12; border-top:1px solid #18222e; padding:9px 14px 10px;
+    max-height:33vh; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+  .ahead { display:flex; align-items:center; margin-bottom:5px; }
+  .anum { flex:0 0 auto; font-size:10px; color:#9cc2ff; background:#12233c; border:1px solid #1b3557;
+    border-radius:999px; padding:2px 8px; margin-left:8px; }
+  .asrc { flex:1 1 auto; font-size:9px; color:#5f7086; text-align:left; }
+  .asrc a { color:#70819a; text-decoration:none; border-bottom:1px solid rgba(112,129,154,.3); }
+  .atext { font-size:15px; line-height:1.9; color:#e8eef6; }
+  .atrans { font-size:12.5px; line-height:1.75; color:#a9bacd; margin-top:6px; }
+  .atrans.ltr { direction:ltr; text-align:left; }
+  .lattr { padding:12px 16px 20px; font-size:10px; color:#5f7086; line-height:1.8; text-align:center; }
+  .lattr a { color:#70819a; text-decoration:none; border-bottom:1px solid rgba(112,129,154,.3); }
+  .aopt { padding:13px 16px; border-bottom:1px solid rgba(255,255,255,.055); cursor:pointer; }
+  .aopt.on { background:#0f1b2e; }
+  .aopt b { font-size:14px; }
+  .aopt span { display:block; font-size:11px; color:#8395a9; margin-top:3px; }
+  .rrow2 { padding:12px 14px; border-bottom:1px solid rgba(255,255,255,.055); cursor:pointer; }
+  .rrow2.on { background:#0f1b2e; }
+  .rnum { font-size:10px; color:#7f93aa; margin-bottom:4px; }
+  .rar { font-size:15px; line-height:1.85; color:#e8eef6; }
+  .rtr { font-size:12px; line-height:1.7; color:#a9bacd; margin-top:5px; }
+  .rtr.ltr { direction:ltr; text-align:left; }
   .toast { position:fixed; bottom:120px; right:16px; left:16px; max-width:420px; margin:0 auto; background:#0f1b2e;
     border:1px solid #1b3557; color:#cfe2ff; font-size:12px; padding:10px 12px; border-radius:12px; text-align:center; z-index:60; }
 </style>
@@ -112,10 +134,16 @@
       <button class="chip" data-f="m">مكية</button>
       <button class="chip" data-f="d">مدنية</button>
       <button class="chip rchip" id="pickBtn">القارئ</button>
+      <button class="chip" id="langBtn">اللغة: عربي</button>
     </div>
   </header>
   <main id="list"></main>
   <div id="empty" class="empty hidden">مفيش سورة بالاسم ده</div>
+  <div id="ayah" class="ayah hidden">
+    <div class="ahead"><span class="anum" id="anum">الآية ١</span><span class="asrc" id="asrc"></span></div>
+    <div class="atext" id="atext"></div>
+    <div class="atrans ltr" id="atrans"></div>
+  </div>
   <div id="player" class="player hidden">
     <div class="prow">
       <div style="flex:1 1 auto; min-width:0">
@@ -142,6 +170,7 @@
       </button>
       <div class="volwrap"><input id="vol" type="range" min="0" max="100" step="1" value="100"></div>
       <button class="tbtn" id="sleepBtn">مؤقت النوم</button>
+      <button class="tbtn" id="readBtn">الآيات</button>
     </div>
   </div>
   <div class="foot">
@@ -158,6 +187,15 @@
   <div class="rqwrap"><input id="rq" type="search" placeholder="دوّر باسم القارئ…" autocomplete="off"></div>
   <div class="qrow" id="rquick"></div>
   <div class="rlist" id="rlist"></div>
+</div>
+<div id="lsheet" class="sheet hidden">
+  <div class="sheetbar"><div class="sheetttl">اللغة والترجمة</div><button class="x" id="lsheetX">×</button></div>
+  <div class="rlist" id="loptions"></div>
+  <div class="lattr">ترجمة المعاني من <a href="https://tanzil.net/trans/">Tanzil.net</a> — تُعرض كما هي بدون تعديل، للاستخدام غير التجاري.<br>الترجمة توضيح للمعنى وليست نص القرآن.</div>
+</div>
+<div id="rsheet" class="sheet hidden">
+  <div class="sheetbar"><div class="sheetttl" id="rttl">الآيات</div><button class="x" id="rsheetX">×</button></div>
+  <div class="rlist" id="rbody"></div>
 </div>
 <audio id="au" preload="none"></audio>
 <script>
@@ -196,6 +234,7 @@ var rec = prefs.rec && prefs.rec.s ? prefs.rec : DEF_REC;
 var speed = prefs.speed || 1;
 var vol = (typeof prefs.vol === "number") ? prefs.vol : 1;
 var muted = !!prefs.muted;
+var lang = prefs.lang || "ar";
 var filter = "all", query = "";
 var cur = -1, triedFallback = false, dragging = false, loading = false;
 var positions = jget("quran_pos_v2", {});
@@ -203,7 +242,7 @@ var catalogue = null, sleepEnd = 0, sleepTimer = null, sleepMin = 0;
 
 var au = $("au");
 var lastSave = 0;
-function savePrefs() { prefs.rec = rec; prefs.speed = speed; prefs.vol = vol; prefs.muted = muted; jset("quran_pref_v2", prefs); }
+function savePrefs() { prefs.rec = rec; prefs.speed = speed; prefs.vol = vol; prefs.muted = muted; prefs.lang = lang; jset("quran_pref_v2", prefs); }
 function pad3(n) { return (n < 10 ? "00" : (n < 100 ? "0" : "")) + n; }
 function fmt(s) {
   if (!isFinite(s) || s < 0) return "—";
@@ -323,6 +362,7 @@ function play(n, at) {
   }
   savePos(n, at || 0);
   mediaSession(n);
+  loadAyah(n);
 }
 function toggle() {
   if (cur < 0) { play(1); return; }
@@ -378,6 +418,7 @@ au.addEventListener("timeupdate", function () {
   $("tcur").innerHTML = fmt(c);
   if (d > 0) $("ttot").innerHTML = fmt(d);
   if (cur > 0 && (c - (lastSave || 0) > 5 || c < 2)) { lastSave = c; savePos(cur, c); }
+  syncAyah(c);
 });
 au.addEventListener("progress", function () {
   try {
@@ -602,10 +643,206 @@ $("rlist").addEventListener("click", function (ev) {
   }
 }, false);
 
+
+/* ---------- translation (Tanzil) + ayah panel ---------- */
+var LANGS = {
+  ar: { n: "عربي فقط", tr: "", ltr: false },
+  en: { n: "English", tr: "Saheeh International", ltr: true },
+  fr: { n: "Français", tr: "Muhammad Hamidullah", ltr: true },
+  ur: { n: "اردو", tr: "Fateh Muhammad Jalandhry", ltr: false }
+};
+var DATA_BASE = "";
+var idxData = null, idxLoading = false, idxQueue = [];
+var ayahCache = {}, timingsCache = {}, curAyah = -1, ayahData = null, langData = null;
+
+function loadIndex(cb) {
+  if (idxData) { cb(idxData); return; }
+  idxQueue.push(cb);
+  if (idxLoading) return;
+  idxLoading = true;
+  var x = new XMLHttpRequest();
+  x.open("GET", DATA_BASE + "index.json", true);
+  x.onload = function () {
+    try { idxData = JSON.parse(x.responseText); } catch (e) { idxData = null; }
+    idxLoading = false;
+    var q = idxQueue; idxQueue = [];
+    for (var i = 0; i < q.length; i++) q[i](idxData);
+  };
+  x.onerror = function () {
+    idxLoading = false;
+    var q = idxQueue; idxQueue = [];
+    for (var i = 0; i < q.length; i++) q[i](null);
+  };
+  x.send();
+}
+function trimCache() {
+  var keys = [], k;
+  for (k in ayahCache) { if (ayahCache.hasOwnProperty(k)) keys.push(k); }
+  if (keys.length <= 30) return;
+  for (var i = 0; i < keys.length - 30; i++) {
+    delete ayahCache[keys[i]];
+    try { localStorage.removeItem("qa_" + keys[i].replace(":", "_")); } catch (e) { }
+  }
+}
+function fetchSurah(lg, n, cb) {
+  var key = lg + ":" + n;
+  if (ayahCache[key]) { cb(ayahCache[key]); return; }
+  var cached = stGet("qa_" + lg + "_" + n);
+  if (cached) {
+    try { var arr0 = JSON.parse(cached); ayahCache[key] = arr0; cb(arr0); return; } catch (e) { }
+  }
+  loadIndex(function (ix) {
+    if (!ix || !ix.files || !ix.files[lg]) { cb(null); return; }
+    var f = ix.files[lg], r = f.surahs[String(n)];
+    if (!r) { cb(null); return; }
+    var x = new XMLHttpRequest();
+    x.open("GET", DATA_BASE + f.file, true);
+    try { x.setRequestHeader("Range", "bytes=" + r[0] + "-" + r[1]); } catch (e) { }
+    x.onload = function () {
+      try {
+        var o = JSON.parse(x.responseText);
+        var arr = o.a || o.t || [];
+        if (!arr.length) { cb(null); return; }
+        ayahCache[key] = arr;
+        trimCache();
+        stSet("qa_" + lg + "_" + n, JSON.stringify(arr));
+        cb(arr);
+      } catch (e) { cb(null); }
+    };
+    x.onerror = function () { cb(null); };
+    x.send();
+  });
+}
+function loadTimings(n, cb) {
+  var key = rec.k + ":" + n;
+  if (timingsCache.hasOwnProperty(key)) { cb(timingsCache[key]); return; }
+  var x = new XMLHttpRequest();
+  x.open("GET", "https://api.mp3quran.net/v4/recitations/" + rec.k + "/surahs/" + n + "/ayah-timings", true);
+  x.onload = function () {
+    try { var d = JSON.parse(x.responseText); timingsCache[key] = (d.data && d.data.ayahs) || null; }
+    catch (e) { timingsCache[key] = null; }
+    cb(timingsCache[key]);
+  };
+  x.onerror = function () { timingsCache[key] = null; cb(null); };
+  x.send();
+}
+function paintAyah(i) {
+  if (!ayahData || !ayahData.length) { $("ayah").className = "ayah hidden"; return; }
+  if (i < 0) i = 0;
+  if (i >= ayahData.length) i = ayahData.length - 1;
+  curAyah = i;
+  $("ayah").className = "ayah";
+  $("anum").innerHTML = "الآية " + (i + 1);
+  $("atext").innerHTML = ayahData[i] || "";
+  var tr = (langData && langData[i]) ? langData[i] : "";
+  $("atrans").innerHTML = tr;
+  $("atrans").className = "atrans" + ((LANGS[lang] && LANGS[lang].ltr) ? " ltr" : "");
+  $("asrc").innerHTML = (lang === "ar") ? "" :
+    'ترجمة المعاني: ' + LANGS[lang].tr + ' · <a href="https://tanzil.net/trans/">Tanzil.net</a>';
+}
+function loadAyah(n) {
+  ayahData = null; langData = null; curAyah = -1;
+  if (!n || n < 1) { $("ayah").className = "ayah hidden"; return; }
+  fetchSurah("ar", n, function (ar) {
+    ayahData = ar || null;
+    if (!ayahData) { $("ayah").className = "ayah hidden"; return; }
+    if (lang !== "ar") {
+      fetchSurah(lang, n, function (tr) { langData = tr || null; paintAyah(0); });
+    } else {
+      langData = null;
+      paintAyah(0);
+    }
+    loadTimings(n, function () { syncAyah(au.currentTime || 0, true); });
+  });
+}
+function syncAyah(t, force) {
+  if (!ayahData || !ayahData.length) return;
+  var tm = timingsCache[rec.k + ":" + cur];
+  if (!tm || !tm.length) { if (force && curAyah < 0) paintAyah(0); return; }
+  var ms = (t || 0) * 1000, i = 0;
+  for (var k = 0; k < tm.length; k++) { if (ms >= tm[k][1]) i = k; else break; }
+  if (force || i !== curAyah) paintAyah(i);
+}
+function paintLang() {
+  var b = $("langBtn");
+  if (b) b.innerHTML = "اللغة: " + (lang === "ar" ? "عربي" : LANGS[lang].n);
+}
+function renderLangOptions() {
+  var box = $("loptions"), out = [], k, order = ["ar", "en", "fr", "ur"];
+  for (var i = 0; i < order.length; i++) {
+    k = order[i];
+    out.push('<div class="aopt' + (k === lang ? " on" : "") + '" data-l="' + k + '"><b>' +
+      (k === "ar" ? "عربي فقط" : "عربي + " + LANGS[k].n) + '</b><span>' +
+      (k === "ar" ? "نص الآية من غير ترجمة" : "ترجمة المعاني: " + LANGS[k].tr) + '</span></div>');
+  }
+  box.innerHTML = out.join("");
+}
+$("langBtn").addEventListener("click", function () { renderLangOptions(); $("lsheet").className = "sheet"; }, false);
+$("lsheetX").addEventListener("click", function () { $("lsheet").className = "sheet hidden"; }, false);
+$("loptions").addEventListener("click", function (ev) {
+  var el = ev.target;
+  while (el && el !== document.body) {
+    if (el.getAttribute && el.getAttribute("data-l")) {
+      lang = el.getAttribute("data-l");
+      savePrefs(); paintLang();
+      $("lsheet").className = "sheet hidden";
+      if (cur > 0) loadAyah(cur);
+      toast(lang === "ar" ? "اللغة: عربي فقط" : "الترجمة: " + LANGS[lang].n);
+      return;
+    }
+    el = el.parentNode;
+  }
+}, false);
+$("readBtn").addEventListener("click", function () {
+  if (cur < 1) { toast("اختار سورة الأول."); return; }
+  $("rsheet").className = "sheet";
+  $("rttl").innerHTML = "الآيات · سورة " + SURAHS[cur - 1][1] + (lang === "ar" ? "" : " · " + LANGS[lang].n);
+  $("rbody").innerHTML = '<div class="rmsg">بنجيب الآيات…</div>';
+  var n = cur;
+  fetchSurah("ar", n, function (ar) {
+    if (n !== cur) return;
+    if (!ar) { $("rbody").innerHTML = '<div class="rmsg">مش قادر أجيب الآيات دلوقتي.</div>'; return; }
+    var draw = function (tr) {
+      var out = [];
+      for (var i = 0; i < ar.length; i++) {
+        out.push('<div class="rrow2' + (i === curAyah ? " on" : "") + '" data-ay="' + i + '">' +
+          '<div class="rnum">الآية ' + (i + 1) + '</div>' +
+          '<div class="rar">' + ar[i] + '</div>' +
+          (tr && tr[i] ? '<div class="rtr' + (LANGS[lang].ltr ? " ltr" : "") + '">' + tr[i] + '</div>' : '') +
+          '</div>');
+      }
+      $("rbody").innerHTML = out.join("");
+      var on = $("rbody").querySelector(".rrow2.on");
+      if (on && on.scrollIntoView) { try { on.scrollIntoView({ block: "center" }); } catch (e) { } }
+    };
+    if (lang !== "ar") fetchSurah(lang, n, function (tr) { draw(tr); });
+    else draw(null);
+  });
+}, false);
+$("rsheetX").addEventListener("click", function () { $("rsheet").className = "sheet hidden"; }, false);
+$("rbody").addEventListener("click", function (ev) {
+  var el = ev.target;
+  while (el && el !== document.body) {
+    if (el.getAttribute && el.getAttribute("data-ay") !== null) {
+      var i = Number(el.getAttribute("data-ay"));
+      var tm = timingsCache[rec.k + ":" + cur];
+      if (tm && tm[i]) { try { au.currentTime = tm[i][1] / 1000; } catch (e) { } }
+      paintAyah(i);
+      $("rsheet").className = "sheet hidden";
+      return;
+    }
+    el = el.parentNode;
+  }
+}, false);
+$("ayah").addEventListener("click", function () {
+  if (cur < 1) return;
+  $("readBtn").click();
+}, false);
+
 /* ---------- init ---------- */
 (function () {
   $("rsub").innerHTML = rec.n + " · " + rec.m;
-  paintSpeed(); applyVol();
+  paintSpeed(); applyVol(); paintLang();
   render();
 })();
 </script>
