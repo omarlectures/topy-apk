@@ -665,6 +665,7 @@ var LANGS = {
   ur: { n: "اردو", tr: "Fateh Muhammad Jalandhry", ltr: false }
 };
 var DATA_BASE = "";
+var DATA_VER = "?v=3";
 var idxData = null, idxLoading = false, idxQueue = [];
 var ayahCache = {}, timingsCache = {}, curAyah = -1, ayahData = null, langData = null;
 
@@ -674,7 +675,7 @@ function loadIndex(cb) {
   if (idxLoading) return;
   idxLoading = true;
   var x = new XMLHttpRequest();
-  x.open("GET", DATA_BASE + "qdata-index.json", true);
+  x.open("GET", DATA_BASE + "qdata-index.json" + DATA_VER, true);
   x.onload = function () {
     try { idxData = JSON.parse(x.responseText); } catch (e) { idxData = null; }
     idxLoading = false;
@@ -708,7 +709,7 @@ function fetchFull(lg, cb) {
   loadIndex(function (ix) {
     if (!ix || !ix.files || !ix.files[lg]) { cb(null); return; }
     var x = new XMLHttpRequest();
-    x.open("GET", DATA_BASE + ix.files[lg].file, true);
+    x.open("GET", DATA_BASE + ix.files[lg].file + DATA_VER, true);
     x.onload = function () {
       if (x.status === 200 || x.status === 206) {
         fullCache[lg] = String(x.responseText).split("\n");
@@ -742,7 +743,7 @@ function fetchSurah(lg, n, cb) {
       });
     };
     var x = new XMLHttpRequest();
-    x.open("GET", DATA_BASE + f.file, true);
+    x.open("GET", DATA_BASE + f.file + DATA_VER, true);
     try { x.setRequestHeader("Range", "bytes=" + r[0] + "-" + r[1]); } catch (e) { }
     x.onload = function () {
       var arr = (x.status === 206) ? parseLine(String(x.responseText)) : null;
@@ -902,7 +903,7 @@ function fetchRiw(code, n, cb) {
     var fromFull = function () {
       if (riwFull[code]) { done(parseRiw(riwFull[code][n - 1])); return; }
       var y = new XMLHttpRequest();
-      y.open("GET", DATA_BASE + m.file, true);
+      y.open("GET", DATA_BASE + m.file + DATA_VER, true);
       y.onload = function () {
         if (y.status === 200 || y.status === 206) {
           riwFull[code] = String(y.responseText).split("\n");
@@ -913,7 +914,7 @@ function fetchRiw(code, n, cb) {
       y.send();
     };
     var x = new XMLHttpRequest();
-    x.open("GET", DATA_BASE + m.file, true);
+    x.open("GET", DATA_BASE + m.file + DATA_VER, true);
     try { x.setRequestHeader("Range", "bytes=" + r[0] + "-" + r[1]); } catch (e) { }
     x.onload = function () {
       var o = (x.status === 206) ? parseRiw(String(x.responseText)) : null;
