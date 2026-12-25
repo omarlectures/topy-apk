@@ -243,6 +243,11 @@ var catalogue = null, sleepEnd = 0, sleepTimer = null, sleepMin = 0;
 var au = $("au");
 var lastSave = 0;
 function savePrefs() { prefs.rec = rec; prefs.speed = speed; prefs.vol = vol; prefs.muted = muted; prefs.lang = lang; jset("quran_pref_v2", prefs); }
+function recKeyFromServer(s) {
+  var m = String(s || "").match(/\/audio\/(.+?)\/?$/);
+  if (m) return m[1];
+  return String(s || "").replace(/^https?:\/\//, "").replace(/\/$/, "");
+}
 function pad3(n) { return (n < 10 ? "00" : (n < 100 ? "0" : "")) + n; }
 function fmt(s) {
   if (!isFinite(s) || s < 0) return "—";
@@ -593,7 +598,7 @@ function renderReciters(list) {
   box.innerHTML = out.length ? out.join("") : '<div class="rmsg">مفيش قارئ بالاسم ده.</div>';
 }
 function pickRec(r) {
-  rec = { k: r.s.replace(/^https?:\/\//, "").replace(/\/$/, ""), n: r.n, m: r.m, s: r.s, l: r.l || "all" };
+  rec = { k: recKeyFromServer(r.s), n: r.n, m: r.m, s: r.s, l: r.l || "all" };
   savePrefs();
   $("rsub").innerHTML = r.n + " · " + r.m;
   $("sheet").className = "sheet hidden";
@@ -841,6 +846,7 @@ $("ayah").addEventListener("click", function () {
 
 /* ---------- init ---------- */
 (function () {
+  rec.k = recKeyFromServer(rec.s);
   $("rsub").innerHTML = rec.n + " · " + rec.m;
   paintSpeed(); applyVol(); paintLang();
   render();
