@@ -245,6 +245,7 @@ var filter = "all", query = "";
 var cur = -1, triedFallback = false, dragging = false, loading = false;
 var positions = jget("quran_pos_v2", {});
 var catalogue = null, sleepEnd = 0, sleepTimer = null, sleepMin = 0;
+var playToken = 0, ayahToken = 0, blockedToast = false;
 
 var au = $("au");
 var lastSave = 0;
@@ -358,15 +359,21 @@ function play(n, at) {
   if (!available(n)) { toast("السورة دي مش متاحة عند القارئ المختار."); return; }
   if (n !== cur) openPlayer(n);
   triedFallback = false;
+  var token = ++playToken;
   loading = true; setIcon("load"); refreshRow();
   au.src = urlFor(n, false);
   au.load();
   au.playbackRate = speed;
   var pr = au.play();
-  if (pr && pr.catch) pr.catch(function () { loading = false; setIcon("play"); refreshRow(); });
+  if (pr && pr.catch) pr.catch(function () {
+    if (token !== playToken) return;
+    loading = false; setIcon("play"); refreshRow();
+    if (!blockedToast) { blockedToast = true; toast("اضغط ▶ مرة كمان عشان يبدأ التشغيل."); }
+  });
   if (at && at > 0) {
     var once = function () {
       au.removeEventListener("loadedmetadata", once, false);
+      if (token !== playToken) return;
       try { au.currentTime = at; } catch (e) { }
     };
     au.addEventListener("loadedmetadata", once, false);
@@ -376,7 +383,12 @@ function play(n, at) {
   loadAyah(n);
 }
 function toggle() {
-  if (cur < 0) { play(1); return; }
+  if (cur < 0) {
+    toast("اختار سورة من القائمة الأول.");
+    var l = $("list");
+    if (l && l.scrollIntoView) { try { l.scrollIntoView({ block: "start" }); } catch (e) { } }
+    return;
+  }
   if (au.paused) { var p = au.play(); if (p && p.catch) p.catch(function () { }); }
   else au.pause();
 }
@@ -783,16 +795,21 @@ function paintAyah(i) {
 function loadAyah(n) {
   ayahData = null; langData = null; curAyah = -1;
   if (!n || n < 1) { $("ayah").className = "ayah hidden"; return; }
+  var token = ++ayahToken;
   fetchSurah("ar", n, function (ar) {
+    if (token !== ayahToken || cur !== n) return;
     ayahData = ar || null;
     if (!ayahData) { $("ayah").className = "ayah hidden"; return; }
     if (lang !== "ar") {
-      fetchSurah(lang, n, function (tr) { langData = tr || null; paintAyah(0); });
+      fetchSurah(lang, n, function (tr) {
+        if (token !== ayahToken || cur !== n) return;
+        langData = tr || null; paintAyah(0);
+      });
     } else {
       langData = null;
       paintAyah(0);
     }
-    loadTimings(n, function () { syncAyah(au.currentTime || 0, true); });
+    loadTimings(n, function () { if (token === ayahToken && cur === n) syncAyah(au.currentTime || 0, true); });
   });
 }
 function syncAyah(t, force) {
@@ -1008,8 +1025,14 @@ $("ayah").addEventListener("click", function () {
 (function () {
   rec.k = recKeyFromServer(rec.s);
   $("rsub").innerHTML = rec.n + " · " + rec.m;
+  cur = -1; loading = false; curAyah = -1;
+  ayahData = null; langData = null;
+  $("player").className = "player hidden";
+  $("ayah").className = "ayah hidden";
+  try { au.pause(); au.removeAttribute("src"); au.load(); } catch (e) { }
   paintSpeed(); applyVol(); paintLang();
   render();
+  try { window.scrollTo(0, 0); } catch (e) { }
 })();
 </script>
 </body>
