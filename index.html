@@ -689,6 +689,31 @@ function trimCache() {
     try { localStorage.removeItem("qa_" + keys[i].replace(":", "_")); } catch (e) { }
   }
 }
+var fullCache = {};
+function storeAyah(lg, n, arr) {
+  ayahCache[lg + ":" + n] = arr;
+  trimCache();
+  stSet("qa_" + lg + "_" + n, JSON.stringify(arr));
+}
+function fetchFull(lg, cb) {
+  if (fullCache[lg]) { cb(fullCache[lg]); return; }
+  loadIndex(function (ix) {
+    if (!ix || !ix.files || !ix.files[lg]) { cb(null); return; }
+    var x = new XMLHttpRequest();
+    x.open("GET", DATA_BASE + ix.files[lg].file, true);
+    x.onload = function () {
+      if (x.status === 200 || x.status === 206) {
+        fullCache[lg] = String(x.responseText).split("\n");
+        cb(fullCache[lg]);
+      } else { cb(null); }
+    };
+    x.onerror = function () { cb(null); };
+    x.send();
+  });
+}
+function parseLine(line) {
+  try { var o = JSON.parse(line); return o.a || o.t || null; } catch (e) { return null; }
+}
 function fetchSurah(lg, n, cb) {
   var key = lg + ":" + n;
   if (ayahCache[key]) { cb(ayahCache[key]); return; }
@@ -700,21 +725,23 @@ function fetchSurah(lg, n, cb) {
     if (!ix || !ix.files || !ix.files[lg]) { cb(null); return; }
     var f = ix.files[lg], r = f.surahs[String(n)];
     if (!r) { cb(null); return; }
+    var fromFull = function () {
+      fetchFull(lg, function (lines) {
+        if (!lines || !lines[n - 1]) { cb(null); return; }
+        var arr = parseLine(lines[n - 1]);
+        if (!arr || !arr.length) { cb(null); return; }
+        storeAyah(lg, n, arr); cb(arr);
+      });
+    };
     var x = new XMLHttpRequest();
     x.open("GET", DATA_BASE + f.file, true);
     try { x.setRequestHeader("Range", "bytes=" + r[0] + "-" + r[1]); } catch (e) { }
     x.onload = function () {
-      try {
-        var o = JSON.parse(x.responseText);
-        var arr = o.a || o.t || [];
-        if (!arr.length) { cb(null); return; }
-        ayahCache[key] = arr;
-        trimCache();
-        stSet("qa_" + lg + "_" + n, JSON.stringify(arr));
-        cb(arr);
-      } catch (e) { cb(null); }
+      var arr = (x.status === 206) ? parseLine(String(x.responseText)) : null;
+      if (arr && arr.length) { storeAyah(lg, n, arr); cb(arr); return; }
+      fromFull();
     };
-    x.onerror = function () { cb(null); };
+    x.onerror = function () { fromFull(); };
     x.send();
   });
 }
