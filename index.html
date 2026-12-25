@@ -84,6 +84,10 @@
   .rqwrap { padding:0 14px 8px; }
   #rq { width:100%; padding:10px 12px; border-radius:12px; border:1px solid #1c2530; background:#0d1219;
     color:#eef2f7; font-size:14px; font-family:inherit; outline:none; }
+  .qrow { display:flex; flex-wrap:wrap; padding:0 14px 8px; }
+  .qchip { margin:0 0 6px 6px; padding:6px 11px; border-radius:999px; border:1px solid #1f2b39;
+    background:#0b1017; color:#a9b8ca; font-size:11px; font-family:inherit; cursor:pointer; }
+  .qchip.on { background:#12233c; border-color:#2e7cf6; color:#cfe2ff; }
   .rlist { flex:1 1 auto; overflow-y:auto; -webkit-overflow-scrolling:touch; padding-bottom:20px; }
   .rrow { padding:11px 14px; border-bottom:1px solid rgba(255,255,255,.055); cursor:pointer; }
   .rrow.on { background:#0f1b2e; }
@@ -152,6 +156,7 @@
     <button class="x" id="sheetX" aria-label="إغلاق">×</button>
   </div>
   <div class="rqwrap"><input id="rq" type="search" placeholder="دوّر باسم القارئ…" autocomplete="off"></div>
+  <div class="qrow" id="rquick"></div>
   <div class="rlist" id="rlist"></div>
 </div>
 <audio id="au" preload="none"></audio>
@@ -160,6 +165,17 @@ var SURAHS = [[1,"الفاتحة",7,"m"],[2,"البقرة",286,"d"],[3,"آل ع�
 var DEF_REC = {k:"abdulbasit-abdulsamad/r3", n:"عبد الباسط عبد الصمد", m:"حفص عن عاصم - مرتّل",
   s:"https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r3/", l:"all"};
 var FALLBACK = "https://server7.mp3quran.net/basit/";
+var QUICK = [
+  {n:"عبد الباسط عبد الصمد", m:"حفص عن عاصم - مرتل", s:"https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r3/", l:"all"},
+  {n:"أحمد العجمي", m:"حفص عن عاصم - مرتل", s:"https://cdn.mp3quran.net/audio/ahmad-ajmi/r1/", l:"all"},
+  {n:"محمود الحصري", m:"حفص عن عاصم - مرتل", s:"https://cdn.mp3quran.net/audio/mahmoud-husary/r1/", l:"all"},
+  {n:"محمد صديق المنشاوي", m:"حفص عن عاصم - مرتل", s:"https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/", l:"all"},
+  {n:"ماهر المعيقلي", m:"حفص عن عاصم - مرتل", s:"https://cdn.mp3quran.net/audio/maher-muaiqly/r1/", l:"all"},
+  {n:"عبد الرحمن السديس", m:"حفص عن عاصم - مرتل", s:"https://cdn.mp3quran.net/audio/abdulrahman-sudais/r1/", l:"all"},
+  {n:"سعود الشريم", m:"حفص عن عاصم - مرتل", s:"https://cdn.mp3quran.net/audio/saud-shuraim/r1/", l:"all"},
+  {n:"سعد الغامدي", m:"حفص عن عاصم - مرتل", s:"https://cdn.mp3quran.net/audio/saad-ghamdi/r1/", l:"all"},
+  {n:"حسن صالح", m:"حفص عن عاصم - مرتل", s:"https://cdn.mp3quran.net/audio/hassan-saleh/r1/", l:"all"}
+];
 var CAT_API = "https://www.mp3quran.net/api/v3/reciters?language=ar";
 var SPEEDS = [0.75, 1, 1.25, 1.5, 2];
 var SLEEPS = [15, 30, 60];
@@ -530,11 +546,42 @@ function renderReciters(list) {
   }
   box.innerHTML = out.length ? out.join("") : '<div class="rmsg">مفيش قارئ بالاسم ده.</div>';
 }
+function pickRec(r) {
+  rec = { k: r.s.replace(/^https?:\/\//, "").replace(/\/$/, ""), n: r.n, m: r.m, s: r.s, l: r.l || "all" };
+  savePrefs();
+  $("rsub").innerHTML = r.n + " · " + r.m;
+  $("sheet").className = "sheet hidden";
+  render();
+  if (cur > 0) { play(cur, au.currentTime || 0); }
+  toast("القارئ: " + r.n);
+}
+function renderQuick() {
+  var box = $("rquick");
+  if (!box) return;
+  var out = [], i, r;
+  for (i = 0; i < QUICK.length; i++) {
+    r = QUICK[i];
+    out.push('<button class="qchip' + (r.s === rec.s ? " on" : "") + '" data-q="' + i + '">' + r.n + '</button>');
+  }
+  box.innerHTML = out.join("");
+}
 function openSheet() {
   $("sheet").className = "sheet";
+  renderQuick();
   $("rlist").innerHTML = '<div class="rmsg">بنجيب قائمة القراء…</div>';
   loadCatalogue(function (list) { renderReciters(list); });
 }
+$("rquick").addEventListener("click", function (ev) {
+  var el = ev.target;
+  while (el && el !== document.body) {
+    if (el.getAttribute && el.getAttribute("data-q") !== null) {
+      var r = QUICK[Number(el.getAttribute("data-q"))];
+      if (r) pickRec(r);
+      return;
+    }
+    el = el.parentNode;
+  }
+}, false);
 $("pickBtn").addEventListener("click", openSheet, false);
 $("sheetX").addEventListener("click", function () { $("sheet").className = "sheet hidden"; }, false);
 $("rq").addEventListener("input", function () { renderReciters(catalogue || []); }, false);
@@ -543,15 +590,7 @@ $("rlist").addEventListener("click", function (ev) {
   while (el && el !== document.body) {
     if (el.getAttribute && el.getAttribute("data-i") !== null) {
       var r = (catalogue || [])[Number(el.getAttribute("data-i"))];
-      if (r) {
-        rec = { k: r.s.replace(/^https?:\/\//, "").replace(/\/$/, ""), n: r.n, m: r.m, s: r.s, l: r.l };
-        savePrefs();
-        $("rsub").innerHTML = r.n + " · " + r.m;
-        $("sheet").className = "sheet hidden";
-        render();
-        if (cur > 0) { play(cur, au.currentTime || 0); }
-        toast("القارئ: " + r.n);
-      }
+      if (r) pickRec(r);
       return;
     }
     el = el.parentNode;
