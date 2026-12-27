@@ -1,0 +1,41 @@
+name: Desktop release mirror
+on:
+  workflow_dispatch:
+    inputs:
+      type:
+        description: portable or setup
+        required: true
+      version:
+        description: versionName (e.g. 1.24.2)
+        required: true
+      filename:
+        description: asset filename (e.g. TOPYOne-1.24.2-portable.exe)
+        required: true
+      sha256:
+        description: expected sha256 of the installer
+        required: true
+      size:
+        description: expected size in bytes
+        required: true
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download installer from server
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 --retry-delay 2 -o "${{ inputs.filename }}" "https://lectures-server-production.up.railway.app/api/desktop/download?type=${{ inputs.type }}"
+          ls -l "${{ inputs.filename }}"
+          test "$(stat -c %s "${{ inputs.filename }}")" = "${{ inputs.size }}"
+          echo "${{ inputs.sha256 }}  ${{ inputs.filename }}" | sha256sum -c -
+      - name: Publish release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: desktop-${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "TOPY One desktop ${{ inputs.version }}" --notes "Windows desktop ${{ inputs.version }} (${{ inputs.type }})"
+          gh release upload "$TAG" "${{ inputs.filename }}" -R "$GITHUB_REPOSITORY" --clobber
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets -q '.assets[] | "\(.name) \(.size) \(.url)"'
