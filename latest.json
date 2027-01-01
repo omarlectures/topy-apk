@@ -1,10 +1,10 @@
 {
- "versionCode": 916,
- "versionName": "6.322",
- "size": 26994463,
- "sha256": "1e39350d82162674b86fd32f3da84628f606a2dfd51644378c46554d16958734",
+ "versionCode": 923,
+ "versionName": "6.329",
+ "size": 32486437,
+ "sha256": "3ba72a6003f187b0aec677cea673abb25747ec791ea298b3bfb486457cd85045",
  "certSha256": "782583f417424e000c8fb349306a03ae0a4b571d47b71943421dce6f44b62b20",
- "url": "https://github.com/omarlectures/topy-apk/releases/download/apk-6.322/apk.apk",
- "tag": "apk-6.322",
- "published": "2027-01-01T01:38:27Z"
+ "url": "https://github.com/omarlectures/topy-apk/releases/download/apk-6.329/apk.apk",
+ "tag": "apk-6.329",
+ "published": "2027-01-01T12:49:40Z"
 }
