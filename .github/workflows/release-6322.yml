@@ -15,14 +15,14 @@ jobs:
     timeout-minutes: 20
     env:
       TAG: apk-6.322
-      ASSET: topy-one-6.322.apk
+      ASSET: apk.apk
       EXPECTED_SIZE: "26994463"
       EXPECTED_SHA: "1e39350d82162674b86fd32f3da84628f606a2dfd51644378c46554d16958734"
     steps:
       - name: Fetch the published APK from the server
         run: |
           set -euo pipefail
-          curl -fL --retry 5 --retry-all-errors --retry-delay 3 --max-time 300 -o "$ASSET" 'https://lectures-server-production.up.railway.app/api/app/download?v=916&sha=1e39350d82162674'
+          curl -fL --retry 3 --retry-all-errors --retry-delay 3 --max-time 300 -o "$ASSET" 'https://lectures-server-production.up.railway.app/api/app/download?v=916'
           SIZE=$(stat -c %s "$ASSET")
           SHA=$(sha256sum "$ASSET" | cut -d' ' -f1)
           echo "size=$SIZE sha=$SHA"
