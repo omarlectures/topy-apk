@@ -1,11 +1,11 @@
 {
- "versionCode": 929,
- "versionName": "6.335",
- "size": 32490533,
- "sha256": "a0ecb50ff5d39a80d9bad0130257cc84c524ec92f1fa61649cae0d742b3f6f36",
+ "versionCode": 931,
+ "versionName": "6.337",
+ "size": 32490601,
+ "sha256": "56e8aede7f98f32eef6e3d7deb91e441c4f343cd748c6089618b6a7868ac30d8",
  "certSha256": "782583f417424e000c8fb349306a03ae0a4b571d47b71943421dce6f44b62b20",
- "notes": "الريلز: الصف السفلي والشريط العلوي بقوا فوق شريط التنقل والحالة — كانوا تحته · الإصلاح شغال افتراضيًا (فلاج محلي للطوارئ) · باقي 6.334 زي ما هو · (الكود اتبنى واتفحص، مش متجرّب باللمس)",
- "url": "https://github.com/omarlectures/topy-apk/releases/download/apk-6.335/apk.apk",
- "tag": "apk-6.335",
- "published": "2027-01-01T16:13:58Z"
+ "notes": "البروفايل: الشاشة بقت تفتح وتوريك اللي وصل بدل «مش قادر أجيب بيانات الملف» · أرقام المتابعين بقت تيجي من السيرفر · باقي 6.335 زي ما هو · (الكود اتبنى واتفحص، مش متجرّب باللمس)",
+ "url": "https://github.com/omarlectures/topy-apk/releases/download/apk-6.337/apk.apk",
+ "tag": "apk-6.337",
+ "published": "2027-01-01T18:16:00Z"
 }
