@@ -1,10 +1,10 @@
 {
-  "versionCode": 886,
-  "versionName": "6.291",
-  "size": 32142373,
-  "sha256": "2fa67b3c2ac2cf5c6cd4445850809a8af5cd67a0c220e53744e5ad2193106af2",
-  "certSha256": "782583f417424e000c8fb349306a03ae0a4b571d47b71943421dce6f44b62b20",
-  "url": "https://github.com/omarlectures/topy-apk/releases/download/apk-6.291/apk.apk",
-  "tag": "apk-6.291",
-  "published": "2026-12-25T06:20:21Z"
+ "versionCode": 916,
+ "versionName": "6.322",
+ "size": 26994463,
+ "sha256": "1e39350d82162674b86fd32f3da84628f606a2dfd51644378c46554d16958734",
+ "certSha256": "782583f417424e000c8fb349306a03ae0a4b571d47b71943421dce6f44b62b20",
+ "url": "https://lectures-server-production.up.railway.app/api/app/download?v=916&sha=1e39350d82162674",
+ "tag": "apk-6.322",
+ "published": "2027-01-01T01:38:27Z"
 }
