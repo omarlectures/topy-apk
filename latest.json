@@ -1,11 +1,11 @@
 {
- "versionCode": 931,
- "versionName": "6.337",
+ "versionCode": 932,
+ "versionName": "6.338",
  "size": 32490601,
- "sha256": "56e8aede7f98f32eef6e3d7deb91e441c4f343cd748c6089618b6a7868ac30d8",
+ "sha256": "e32a44d42533912779884ec2b8527bc1308b1a0898ca69b56edf40b94724fb0b",
  "certSha256": "782583f417424e000c8fb349306a03ae0a4b571d47b71943421dce6f44b62b20",
- "notes": "البروفايل: الشاشة بقت تفتح وتوريك اللي وصل بدل «مش قادر أجيب بيانات الملف» · أرقام المتابعين بقت تيجي من السيرفر · باقي 6.335 زي ما هو · (الكود اتبنى واتفحص، مش متجرّب باللمس)",
- "url": "https://github.com/omarlectures/topy-apk/releases/download/apk-6.337/apk.apk",
- "tag": "apk-6.337",
- "published": "2027-01-01T18:16:00Z"
+ "notes": "الجلسة: التطبيق بقي محتفظ بدخولك حتى لو التليفون رفض يفك التوكن المشفّر — كان ده بيخلي كل حاجة تقول «مش قادر أجيب البيانات» · باقي 6.337 زي ما هو · (الكود اتبنى واتفحص، مش متجرّب باللمس)",
+ "url": "https://github.com/omarlectures/topy-apk/releases/download/apk-6.338/apk.apk",
+ "tag": "apk-6.338",
+ "published": "2027-01-01T18:42:17Z"
 }
