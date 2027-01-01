@@ -1,11 +1,11 @@
 {
- "versionCode": 928,
- "versionName": "6.334",
+ "versionCode": 929,
+ "versionName": "6.335",
  "size": 32490533,
- "sha256": "66d17e48d4e03644393f1868f72d9b9bc89ad801ce5c65f9a8e79532b661d148",
+ "sha256": "a0ecb50ff5d39a80d9bad0130257cc84c524ec92f1fa61649cae0d742b3f6f36",
  "certSha256": "782583f417424e000c8fb349306a03ae0a4b571d47b71943421dce6f44b62b20",
- "notes": "الريلز: التعليقات بقت بتتحمّل من السيرفر والرد بيتنشر عليه · الإعجاب والحفظ والمتابعة بيتحفظوا على السيرفر · زرار مشاركة الريلز بقى share sheet حقيقي · GIF والمشاهدات والبحث اتشالوا (مفيش وراهم backend) · الجودة قيد التنفيذ · (الكود اتبنى واتفحص، مش متجرّب باللمس)",
- "url": "https://github.com/omarlectures/topy-apk/releases/download/apk-6.334/apk.apk",
- "tag": "apk-6.334",
- "published": "2027-01-01T15:43:09Z"
+ "notes": "الريلز: الصف السفلي والشريط العلوي بقوا فوق شريط التنقل والحالة — كانوا تحته · الإصلاح شغال افتراضيًا (فلاج محلي للطوارئ) · باقي 6.334 زي ما هو · (الكود اتبنى واتفحص، مش متجرّب باللمس)",
+ "url": "https://github.com/omarlectures/topy-apk/releases/download/apk-6.335/apk.apk",
+ "tag": "apk-6.335",
+ "published": "2027-01-01T16:13:58Z"
 }
