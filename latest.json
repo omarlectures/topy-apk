@@ -4,6 +4,7 @@
  "size": 32486437,
  "sha256": "783f09f79bacf7eaa4f074aae95a5ccaf1428ce5d79135e3969d3bbb2e4f8640",
  "certSha256": "782583f417424e000c8fb349306a03ae0a4b571d47b71943421dce6f44b62b20",
+ "notes": "إصلاح الشريط الفاضي تحت البار في كل الشاشات\nقايمة المنشور: صف حفظ واحد بحالته، و«حفظ في مجموعة» بأيقونة مجلد\nإخفاء المنشور في خطوتين واضحتين",
  "url": "https://github.com/omarlectures/topy-apk/releases/download/apk-6.332/apk.apk",
  "tag": "apk-6.332",
  "published": "2027-01-01T14:24:58Z"
