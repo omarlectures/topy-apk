@@ -1,11 +1,11 @@
 {
-  "versionCode": 937,
-  "versionName": "6.343",
-  "size": 32494697,
-  "sha256": "df92c227aa6f94c873c97d84508a9bad2823e1a79328829f0836cc9c0d14491e",
+  "versionCode": 939,
+  "versionName": "6.346",
+  "size": 32523369,
+  "sha256": "647543086eff6f9857022f0bb30cb3598e39aeccea7f9e54f3a657c4cc8478d5",
   "certSha256": "782583f417424e000c8fb349306a03ae0a4b571d47b71943421dce6f44b62b20",
-  "notes": "إصلاحات كبيرة في النسخة دي:\n• الدفعات اللي كانت مش واصلة للبناء بقت شغالة كلها\n• إصلاحات في المنشورات والريلز والقصة\n• إصلاحات في المحادثات والغرف والمكالمات\n• إصلاحات في الشاشات والإعدادات\n",
-  "url": "https://github.com/omarlectures/topy-apk/releases/download/apk-6.343/apk.apk",
-  "tag": "apk-6.343",
-  "published": "2027-01-02T02:05:10.674Z"
+  "notes": "نسخة 6.346",
+  "url": "https://github.com/omarlectures/topy-apk/releases/download/apk-6.346/apk.apk",
+  "tag": "apk-6.346",
+  "published": "2027-01-02T10:25:17.841Z"
 }
